@@ -39,7 +39,9 @@ Re-render the refs from the prototype with `tools/render-design.mjs` if the desi
 - `frontend/AGENTS.md`: this Next.js differs from training data — read
   `frontend/node_modules/next/dist/docs/` before using Next APIs.
 - Roles and logins (`docs/contracts/backend.md`, ACCESS): `members.role` is `member` or `leader`, and each person
-  can have a password of their own, typed by a leader. The password alone says who signs in, so none is shared
+  can have a password of their own, typed by a leader on the Admin screen (`/admin`, the key icon in the header; leaders and
+  the site admin) or made up for them, with no minimum length. They're also kept encrypted with `APP_KEY` (`password_encrypted`,
+  only those set since it was added) so a leader can read one back. The password alone says who signs in, so none is shared
   (`App\Services\Logins`: a keyed lookup finds the person, bcrypt confirms). The super admin is no member. The
   server decides what each may do (the `leader` route gate and the policies in `backend/app/Policies`: members
   edit their own profile and the requests about them, add prayer, and read published studies; leaders do the

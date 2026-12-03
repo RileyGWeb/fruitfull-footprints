@@ -14,7 +14,7 @@ notch) in the mobile refs is frame chrome — never build it. Design tokens/clas
 
 Decisions already made with the owner (don't re-litigate):
 - **Auth = a password per person, two roles.** Everyone signs in with a password of their own, typed by a
-  leader (8–64 characters, nobody else's; the password alone says who they are). A person is a **member** or a
+  leader (up to 64 characters, nobody else's; the password alone says who they are). A person is a **member** or a
   **leader**; a hidden **super admin** (a bcrypt hash in the server's environment, no profile) can do everything
   and is how the first leaders get logins. No author attribution. Lock = log out. What each role may do is §2.1a.
   (This replaced the first design, one password shared by the whole group.)
@@ -137,6 +137,7 @@ password. Nothing reads them, and the seeder leaves them alone.)
 | role | string(10), default `member` | `member` \| `leader`; not mass-assignable |
 | password_hash | string null | bcrypt of their password; null = can't sign in; never serialized |
 | password_lookup | string(64) null, unique | HMAC-SHA256 of the (trimmed) password keyed by `APP_KEY`; finds the person at sign-in |
+| password_encrypted | text null | the password itself, encrypted with `APP_KEY`, so a leader can read it back on the Admin screen (§6); only passwords set since it was added have one; never serialized, never part of sign-in |
 | auth_version | unsigned int, default 1 | +1 whenever the password changes or is removed; sessions hold the value they signed in with |
 | timestamps | | |
 
@@ -226,7 +227,8 @@ type MemberDate = { id: number; member_id: number; kind: 'birthday'|'anniversary
 type Member = { id: number; name: string; tone: 'sage'|'accent'|'sand'|'clay'|'berry'|'slate'; role: Role; gifts: string[];
                 line: string|null; family: string|null; interests: string|null; good_to_know: string|null; married: boolean;
                 dates: MemberDate[]; created_at: string;
-                has_login?: boolean /* can they sign in? only leaders are told */ };
+                has_login?: boolean /* can they sign in? only leaders are told */,
+                can_reveal?: boolean /* could a leader read their password back? only leaders are told */ };
 type PrayerUpdate = { id: number; prayer_request_id: number; body: string; created_at: string };
 type Prayer = { id: number; member_id: number; body: string; status: 'active'|'answered';
                 answer: string|null; answered_at: string|null; created_at: string;
@@ -262,7 +264,9 @@ the person a request is about):
 | `POST /api/members` (L) | `{name, tone?, gifts?, line?, family?, interests?, good_to_know?, married?, role?, password?}` | 201 `Member` (logs `member_added`) |
 | `PATCH /api/members/{id}` (S) | any subset of the above; `role` and `password` (leaders only) | `Member`; a new `password` signs that person out elsewhere (not this device, if it's theirs); 422 on a leader's own `role` stepping down |
 | `DELETE /api/members/{id}` (L, not self) | — | 204 (cascades dates, prayers, updates) |
-| `DELETE /api/members/{id}/login` (L, not self) | — | `Member`; their password goes and they're signed out everywhere |
+| `DELETE /api/members/{id}/login` (L, not self) | — | `Member`; their password goes (the encrypted copy too) and they're signed out everywhere |
+| `POST /api/members/{id}/password/reveal` (L) | — | `{password}`; 404 `{message}` when it can't be read (no login, set before passwords were kept, or the `APP_KEY` changed). A POST so the service worker never caches it |
+| `POST /api/members/{id}/password/reset` (L) | — | `{password}`: a new generated one (like `maple-river-42`), shown once; signs that person out elsewhere (not this device, if it's theirs) |
 | `POST /api/members/{id}/dates` (S) | `{kind, label?, date:"YYYY-MM-DD"\|"--MM-DD", recurring}` | 201 `MemberDate` (server splits `date` into month/day/year; `--MM-DD` = a recurring date kept without a year, so `year` is null and Feb 29 is fine) |
 | `PATCH /api/dates/{id}` (S) | `{kind?, label?, date?, recurring?}` | `MemberDate` |
 | `DELETE /api/dates/{id}` (S) | — | 204 |
@@ -278,9 +282,11 @@ the person a request is about):
 | `PUT /api/studies/{id}` (L) | same as POST (full replace), plus optional `expected_updated_at` | `Study`; draft→published sets `published_at` + logs `study_published`; published→draft clears `published_at` · 409 `{message:"This study was changed somewhere else.", study: Study}` when `expected_updated_at` is sent and isn't the current `updated_at` (nothing changes) |
 | `DELETE /api/studies/{id}` (L) | — | 204 |
 
-A person's `password`: 8–64 characters once trimmed, not one of a short list of very common ones (or one letter
-repeated), and not already someone else's (or the super admin's), since it alone identifies them; 422 under
-`password` otherwise. It's stored only as a bcrypt hash and a keyed lookup, never sent back.
+A person's `password`: at most 64 characters once trimmed (no minimum, so a leader can hand out a short, easy one), not
+one of a short list of very common ones (or one character repeated), and not already someone else's (or the super
+admin's), since it alone identifies them; 422 under `password` otherwise. It's stored as a bcrypt hash and a keyed
+lookup (what sign-in uses) and as an encrypted copy that only the reveal endpoint reads; it's never in a `Member`,
+the snapshot or any list.
 
 Validation when `status = published`: `ref` and `title` required. `meeting_date` always required.
 `meeting_date` and a full member-date `date` must fall in 1900-01-01…2200-12-31. A one-time date
@@ -368,6 +374,7 @@ Playwright in `frontend/e2e` (`npm run e2e`, mobile + desktop, against the dev s
 | `/studies/new` | Editor (new), leaders only (“That one’s for leaders” otherwise) | Studies | `08 Edit study` · `mobile-21`, `desktop-editor` |
 | `/studies/[id]/edit` | Editor (existing), leaders only | Studies | same |
 | `/settings` | Settings (gap-fill): who you are, this device; for leaders, the group's details | — | none — compose from DS pieces |
+| `/admin` | Admin (gap-fill, leaders and the site admin; a member finds nothing): everyone in a searchable list with **Show password** (when it can be read back), **Give a password** / **Change password** (a dialog where the leader types it, or “Make one up instead”) and **Edit** (role, remove sign-in). Key icon in the header | — | none — compose from DS pieces |
 | `/offline` | Offline fallback page | — | none |
 | (any other URL) | `app/not-found.tsx`: “That page isn’t here” in the app chrome, behind the gate | — | none |
 
@@ -384,6 +391,7 @@ between the sibling routes, styled exactly like the prototype's `.seg` buttons.
 | studies | `app/(app)/studies/page.tsx`, `app/(app)/studies/[id]/page.tsx`, `components/studies/**` |
 | editor | `app/(app)/studies/new/**`, `app/(app)/studies/[id]/edit/**`, `components/editor/**` |
 | settings | `app/(app)/settings/**`, `components/settings/**` |
+| admin | `app/(app)/admin/**`, `components/admin/**` |
 
 Screen owners never edit foundation files. If a foundation piece is genuinely broken and blocks
 you, make the smallest possible surgical `Edit` (never rewrite the file) and list it in your
@@ -537,7 +545,7 @@ pwa have no barrels; import from the files.
   `scripts/generate-icons.mjs` and committed; plus `apple-touch-icon.png` (180) and favicon.
 - `public/sw.js` (hand-written):
   - **Saved pages:** install precaches `/`, `/people`, `/people/dates`, `/prayer`,
-    `/prayer/answered`, `/studies`, `/studies/new`, `/settings`, `/offline` with the static assets
+    `/prayer/answered`, `/studies`, `/studies/new`, `/settings`, `/admin`, `/offline` with the static assets
     they load. Every page opened while online is saved too (`{type:'CACHE_URLS'}` from the page on
     each route change), and each fresh snapshot saves every profile and published study page in
     the background (and drops saved ones whose member or study is gone).
@@ -643,8 +651,8 @@ no exclamation marks, no clichés. Scripture: World English Bible.
   and the person themselves.
   Person dialog: name, tone picker (six avatar blobs previewing the initials), one-line
   description, a Married checkbox, Family, Interests, Good to know. For leaders, a quiet **Signing in** section follows: **Role**
-  (Member / Leader pills; not on their own profile) and **Password** (typed, visible, 8–64 characters, with the
-  server's reason under the field when it's too short, too common or someone else's; blank keeps the current
+  (Member / Leader pills; not on their own profile) and **Password** (typed, visible, up to 64 characters, with the
+  server's reason under the field when it's too common or someone else's; blank keeps the current
   one) and, for someone who has one, a quiet “Remove sign-in” → confirm (“They stay in the group, but can’t open
   the app until you give them a new password.”); edit mode adds a quiet “Remove from group” (not on their own
   profile) → confirm (“Their prayer requests and dates will be removed too.”).
