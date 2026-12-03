@@ -118,6 +118,9 @@ export function createActions(cache: Cache, mutate: ScopedMutator, notify: Notif
     removeLogin: (member: Pick<Member, 'id' | 'name'>) =>
       run(() => ep.removeLogin(member.id), `${firstName(member)} can’t sign in anymore`),
 
+    /** Leaders: set the password someone will use, typed by hand. Their other devices are signed out. A bad one is a 422 under `password`. */
+    setPassword: (member: Pick<Member, 'id' | 'name'>, password: string) =>
+      run(() => ep.updateMember(member.id, { password }), `${firstName(member)}’s password is set`),
     /** Leaders: read someone's password back, to tell them. Changes nothing, so nothing is refreshed or toasted. */
     revealPassword: (member: Pick<Member, 'id'>) => run(() => ep.revealPassword(member.id), null, () => undefined),
     /**

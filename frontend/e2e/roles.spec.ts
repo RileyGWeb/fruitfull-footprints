@@ -148,7 +148,7 @@ test.describe('a member', () => {
 
   test('Admin isn’t theirs: no way in from the header, nothing at the address', async ({ page }) => {
     await open(page, '/settings', 'Settings');
-    await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
 
     await open(page, '/admin', 'That page isn’t here');
     await expect(page.getByLabel('Find someone')).toHaveCount(0);

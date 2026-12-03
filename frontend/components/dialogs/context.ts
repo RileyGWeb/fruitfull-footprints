@@ -20,6 +20,8 @@ export type Dialogs = {
   addPerson(): Promise<Member | null>;
   /** Includes “Remove from group” (navigates to /people). */
   editPerson(member: Member): Promise<void>;
+  /** A leader types the password someone will use (or has one made up). Resolves when closed. */
+  setPassword(member: Member): Promise<void>;
   /** A person's password, big enough to read out, with Copy. Resolves when closed. */
   showPassword(opts: { member: Pick<Member, 'id' | 'name'>; password: string; kind: PasswordKind }): Promise<void>;
   confirm(opts: ConfirmOptions): Promise<boolean>;

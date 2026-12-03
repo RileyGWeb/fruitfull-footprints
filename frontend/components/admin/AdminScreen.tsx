@@ -14,8 +14,9 @@ import s from './admin.module.css';
 /**
  * /admin: getting people in. Everyone with a way to give them a password (leaders and the site admin
  * only; a member who opens the address finds nothing). A password can't be looked up from a hash, so
- * it's kept encrypted when it's set: “Show password” reads it back, and “New password” makes one up
- * (easy to say aloud, like maple-river-42) for anyone whose old one can't be shown.
+ * it's kept encrypted when it's set: “Show password” reads it back, and “Change password” has the
+ * leader type the new one (or have one made up, easy to say aloud, like maple-river-42), which is also
+ * the way for anyone whose old one can't be shown.
  */
 export function AdminScreen() {
   const { isLeader } = useAccess();
@@ -71,7 +72,7 @@ function Row({ member: m }: { member: Member }) {
   const first = firstName(m);
   const state = loginState(m);
 
-  /** One at a time per person: a second tap on “New password” mustn't make another one while the first is on its way. */
+  /** One at a time per person: a second tap on “Show password” mustn't ask twice while the first is on its way. */
   const once = async (task: () => Promise<void>) => {
     if (working.current) return;
     working.current = true;
@@ -92,19 +93,6 @@ function Row({ member: m }: { member: Member }) {
     void dialogs.showPassword({ member: m, password, kind: 'shown' });
   });
 
-  const renew = () => void once(async () => {
-    if (state !== 'none') {
-      const yes = await dialogs.confirm({
-        title: `Give ${first} a new password?`,
-        body: 'Their current password stops working, and they’re signed out wherever they were signed in.',
-        confirmLabel: 'Give a new one',
-      });
-      if (!yes) return;
-    }
-    const { password } = await actions.resetPassword(m);
-    void dialogs.showPassword({ member: m, password, kind: state === 'none' ? 'given' : 'replaced' });
-  });
-
   return (
     <li className={s.row}>
       <Avatar member={m} size={42} />
@@ -116,7 +104,7 @@ function Row({ member: m }: { member: Member }) {
           {state === 'none' && <span className="tag tag-neutral">No password yet</span>}
         </div>
         {state === 'hashed' && (
-          <p className={s.note}>Their password was set before it could be shown. Give them a new one and it will show here.</p>
+          <p className={s.note}>Their password was set before it could be shown. Set a new one and it will show here.</p>
         )}
       </div>
       <div className={s.actions}>
@@ -127,8 +115,8 @@ function Row({ member: m }: { member: Member }) {
           </button>
         )}
         <button type="button" className={`btn ${state === 'readable' ? 'btn-secondary' : 'btn-primary'} ${s.action}`}
-          aria-disabled={busy || undefined} aria-label={`${state === 'none' ? 'Give a password to' : 'Give a new password to'} ${first}`} onClick={renew}>
-          {state === 'none' ? 'Give a password' : 'New password'}
+          aria-label={`${state === 'none' ? 'Give a password to' : 'Change password for'} ${first}`} onClick={() => void dialogs.setPassword(m)}>
+          {state === 'none' ? 'Give a password' : 'Change password'}
         </button>
         <button type="button" className={`btn btn-ghost ${s.action}`} aria-label={`Edit ${first}`} onClick={() => void dialogs.editPerson(m)}>
           <Icon name="editSm" /> Edit

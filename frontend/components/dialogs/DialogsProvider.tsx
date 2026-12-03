@@ -12,6 +12,7 @@ import { EditPrayerDialog } from './EditPrayerDialog';
 import { PasswordDialog } from './PasswordDialog';
 import { PersonDialog } from './PersonDialog';
 import { PrayerDialog } from './PrayerDialog';
+import { SetPasswordDialog } from './SetPasswordDialog';
 import type { Member, MemberDate, Prayer } from '@/lib/types';
 
 type Entry = { id: number; render: (layer: number) => ReactNode; cancel: () => void };
@@ -72,6 +73,7 @@ export function DialogsProvider({ children }: { children: ReactNode }) {
     editDate: date => open<void>(undefined, (done, layer) => <DateDialog memberId={date.member_id} date={date} layer={layer} onDone={() => done()} />),
     addPerson: () => open<Member | null>(null, (done, layer) => <PersonDialog layer={layer} onDone={done} />),
     editPerson: member => open<void>(undefined, (done, layer) => <PersonDialog member={member} layer={layer} onDone={() => done()} />),
+    setPassword: member => open<void>(undefined, (done, layer) => <SetPasswordDialog member={member} layer={layer} onDone={() => done()} />),
     showPassword: ({ member, password, kind }) => open<void>(undefined, (done, layer) => (
       <PasswordDialog member={member} password={password} kind={kind} layer={layer} onDone={() => done()} />
     )),
