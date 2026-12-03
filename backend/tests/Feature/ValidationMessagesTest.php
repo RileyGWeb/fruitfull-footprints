@@ -44,7 +44,6 @@ class ValidationMessagesTest extends TestCase
             'member: long good to know' => ['POST', '/api/members', ['name' => 'Ann Lee', 'good_to_know' => $long(1001)], 'good_to_know', 'Keep it under 1,000 characters.'],
             'member: unknown role' => ['POST', '/api/members', ['name' => 'Ann Lee', 'role' => 'boss'], 'role', 'Pick member or leader.'],
             'member: blank role' => ['POST', '/api/members', ['name' => 'Ann Lee', 'role' => ''], 'role', 'Pick member or leader.'],
-            'member: password too short' => ['POST', '/api/members', ['name' => 'Ann Lee', 'password' => 'short'], 'password', 'Use at least 8 characters.'],
             'member: password too long' => ['POST', '/api/members', ['name' => 'Ann Lee', 'password' => $long(65)], 'password', 'Keep it under 64 characters.'],
             'member: password not text' => ['POST', '/api/members', ['name' => 'Ann Lee', 'password' => ['cardamom-buns']], 'password', 'This needs to be text.'],
             'member: password too easy' => ['POST', '/api/members', ['name' => 'Ann Lee', 'password' => 'Password1'], 'password', 'That one’s too easy to guess. Try something longer or less common.'],
@@ -52,7 +51,6 @@ class ValidationMessagesTest extends TestCase
             'member: password already someone’s' => ['POST', '/api/members', ['name' => 'Ann Lee', 'password' => 'cardamom-buns'], 'password', 'Someone else already uses that password. Try another.'],
             'member: password is the super admin’s' => ['POST', '/api/members', ['name' => 'Ann Lee', 'password' => self::SUPER_PASSWORD], 'password', 'Someone else already uses that password. Try another.'],
             'member edit: unknown role' => ['PATCH', '/api/members/{member}', ['role' => 'boss'], 'role', 'Pick member or leader.'],
-            'member edit: password too short' => ['PATCH', '/api/members/{member}', ['password' => 'short'], 'password', 'Use at least 8 characters.'],
             'member edit: blank name' => ['PATCH', '/api/members/{member}', ['name' => ''], 'name', 'Add their name.'],
             'member edit: no tone' => ['PATCH', '/api/members/{member}', ['tone' => null], 'tone', 'Pick one of the three colors.'],
 

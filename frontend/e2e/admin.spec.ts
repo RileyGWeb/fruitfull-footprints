@@ -10,7 +10,7 @@ const signedOut = { storageState: { cookies: [], origins: [] } };
 test('types someone a password, reads it back, changes it, and each works at the door', async ({ page, qa, browser }) => {
   const person = await qa.member('Robin');
   const first = `porch-${qa.uid}-light`;
-  const second = `kettle-${qa.uid}-on`;
+  const second = `k${qa.uid}`; // a short one is fine
   await open(page, '/admin', 'Admin');
 
   await test.step('find them by name: they have no password yet', async () => {
@@ -24,7 +24,7 @@ test('types someone a password, reads it back, changes it, and each works at the
   await expect(row).toContainText('No password yet');
   await expect(row.getByRole('button', { name: /Show password/ })).toHaveCount(0);
 
-  await test.step('a blank one, a short one and someone else’s are each turned down under the field', async () => {
+  await test.step('a blank one, a common one and someone else’s are each turned down under the field', async () => {
     await row.getByRole('button', { name: 'Give a password to QA' }).click();
     const set = dialog(page, 'Set QA’s password');
     const field = set.getByLabel('Password');
@@ -33,9 +33,9 @@ test('types someone a password, reads it back, changes it, and each works at the
     await set.getByRole('button', { name: 'Save password' }).click();
     await expect(set.getByRole('alert')).toHaveText('Type a password for them, or have one made up.');
 
-    await field.fill('short');
+    await field.fill('password123');
     await set.getByRole('button', { name: 'Save password' }).click();
-    await expect(set.getByRole('alert')).toHaveText('Use at least 8 characters.');
+    await expect(set.getByRole('alert')).toHaveText('That one’s too easy to guess. Try something longer or less common.');
     await expect(field).toHaveAttribute('aria-invalid', 'true');
 
     await field.fill(MEMBER_PASSWORD);

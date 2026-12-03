@@ -70,7 +70,6 @@ class SetLoginCommandTest extends TestCase
         $member = Member::factory()->create();
         Member::factory()->withLogin('cardamom-buns')->create();
 
-        $this->artisan('ff:login', ['member' => (string) $member->id, '--password' => 'short'])->assertFailed();
         $this->artisan('ff:login', ['member' => (string) $member->id, '--password' => 'password123'])->assertFailed();
         $this->artisan('ff:login', ['member' => (string) $member->id, '--password' => 'cardamom-buns'])->assertFailed();
 

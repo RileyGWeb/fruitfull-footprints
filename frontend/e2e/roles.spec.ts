@@ -227,17 +227,17 @@ test.describe('a leader', () => {
     await expect(edit.getByRole('button', { name: 'Remove from group' })).toHaveCount(0);
   });
 
-  test('a password someone has, or one that’s too short, is turned down under the field', async ({ page, qa }) => {
+  test('a password someone has, or one that’s too common, is turned down under the field', async ({ page, qa }) => {
     await open(page, '/people', 'Our group');
     await page.getByRole('button', { name: 'Add person' }).click();
     const add = dialog(page, 'Add a person');
     await add.getByLabel('Name').fill(qa.name('Robin'));
     const password = add.getByLabel('Password');
 
-    await password.fill('short');
+    await password.fill('password123');
     await add.getByRole('button', { name: 'Add person' }).click();
     await expect(password).toHaveAttribute('aria-invalid', 'true');
-    await expect(password).toHaveAccessibleDescription('Use at least 8 characters.');
+    await expect(password).toHaveAccessibleDescription('That one’s too easy to guess. Try something longer or less common.');
 
     await password.fill('sarah-member'); // Sarah's
     await add.getByRole('button', { name: 'Add person' }).click();

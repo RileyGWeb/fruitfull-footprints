@@ -35,12 +35,10 @@ use RuntimeException;
  */
 class Logins
 {
-    public const MIN_LENGTH = 8;
-
     public const MAX_LENGTH = 64;
 
     /**
-     * Passwords nobody should have, lower-cased. Only the ones of 8+ characters matter here.
+     * Passwords nobody should have, lower-cased.
      */
     private const TOO_COMMON = [
         'password', 'password1', 'password12', 'password123', 'passw0rd', 'p@ssw0rd', '12345678',
@@ -91,7 +89,7 @@ class Logins
         $length = mb_strlen($password);
 
         return match (true) {
-            $length < self::MIN_LENGTH => 'Use at least '.self::MIN_LENGTH.' characters.',
+            $length === 0 => 'Type a password.',
             // bcrypt only reads the first 72 bytes, so a long run of multi-byte characters is refused too.
             $length > self::MAX_LENGTH, strlen($password) > 72 => 'Keep it under '.self::MAX_LENGTH.' characters.',
             $this->isTooCommon($password) => 'That one’s too easy to guess. Try something longer or less common.',

@@ -73,7 +73,7 @@ export function SetPasswordDialog({ member, layer, onDone }: Props) {
         <div className="field">
           <label htmlFor={ids.password}>Password</label>
           <input id={ids.password} className={`input ${d.control}`} type="text" value={password} maxLength={64} data-autofocus
-            placeholder="At least 8 characters" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+            placeholder="Type their password" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
             onChange={e => { setPassword(e.target.value); setErrors(x => without(x, 'password')); }}
             {...describedBy(`${ids.password}-err`, errors.password)} />
         </div>

@@ -189,7 +189,7 @@ export function PersonDialog({ member, layer = 0, onDone }: Props) {
             <div className="field">
               <label htmlFor={ids.password}>{hasLogin ? 'New password' : 'Password'}</label>
               <input id={ids.password} className={`input ${d.control}`} type="text" value={password} maxLength={64}
-                placeholder={hasLogin ? 'Leave blank to keep it' : 'At least 8 characters'}
+                placeholder={hasLogin ? 'Leave blank to keep it' : 'Type a password'}
                 autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 onChange={e => { setPassword(e.target.value); setErrors(x => without(x, 'password')); }}
                 aria-describedby={`${ids.password}-note`} aria-invalid={errors.password ? true : undefined} />

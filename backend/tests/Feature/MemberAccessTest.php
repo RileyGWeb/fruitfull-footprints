@@ -46,9 +46,19 @@ class MemberAccessTest extends TestCase
         $this->assertNull(Member::where('name', 'Priya Shah')->sole()->password_hash);
     }
 
+    public function test_a_short_password_is_fine_and_signs_them_in(): void
+    {
+        $sarah = Member::factory()->create();
+
+        $this->asLeader()->patchJson("/api/members/{$sarah->id}", ['password' => 'grace'])->assertOk()->assertJsonPath('has_login', true);
+
+        $this->flushSession();
+        $this->postJson('/api/unlock', ['password' => 'grace'])->assertOk()->assertJsonPath('viewer.member_id', $sarah->id);
+    }
+
     public function test_a_bad_password_adds_nobody(): void
     {
-        $this->asLeader()->postJson('/api/members', ['name' => 'Priya Shah', 'password' => 'short'])
+        $this->asLeader()->postJson('/api/members', ['name' => 'Priya Shah', 'password' => 'password123'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('password');
 

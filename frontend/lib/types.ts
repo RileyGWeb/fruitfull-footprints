@@ -123,7 +123,7 @@ export type MemberInput = {
   good_to_know?: string | null;
   /** Leaders only. */
   role?: Role;
-  /** Leaders only: their login. At least 8 characters, and nobody else's. Left out, it stays as it is. */
+  /** Leaders only: their login. Nobody else's. Left out, it stays as it is. */
   password?: string;
 };
 
