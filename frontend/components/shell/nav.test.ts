@@ -8,7 +8,7 @@ test('activeNav: nested routes light up their tab', () => {
     ['/people', 'people'], ['/people/dates', 'people'], ['/people/3', 'people'],
     ['/prayer', 'prayer'], ['/prayer/answered', 'prayer'],
     ['/studies', 'studies'], ['/studies/5', 'studies'], ['/studies/new', 'studies'], ['/studies/5/edit', 'studies'],
-    ['/settings', null], ['/offline', null], ['/peoplex', null],
+    ['/settings', null], ['/admin', null], ['/offline', null], ['/peoplex', null],
   ];
   for (const [path, want] of cases) assert.equal(activeNav(path), want, String(path));
 });
@@ -24,7 +24,7 @@ test('routeTitle: every route gets its own title label', () => {
     ['/prayer', 'Prayer'], ['/prayer/answered', 'Answered prayers'],
     ['/studies', 'Studies'], ['/studies/new', 'New study'], ['/studies/5', 'Romans 8'], ['/studies/99', 'Study'],
     ['/studies/5/edit', 'Editing Romans 8'], ['/studies/6/edit', 'Preparing Romans 9'], ['/studies/99/edit', 'Edit study'],
-    ['/settings', 'Settings'], ['/nope', null],
+    ['/settings', 'Settings'], ['/admin', 'Admin'], ['/nope', null],
   ];
   for (const [path, want] of cases) assert.equal(routeTitle(path, known), want, String(path));
   assert.equal(routeTitle('/people/1'), 'People'); // before the snapshot loads

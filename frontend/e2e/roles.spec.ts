@@ -146,6 +146,15 @@ test.describe('a member', () => {
     await expect(page).toHaveURL(new RegExp(`/people/${SARAH}$`));
   });
 
+  test('Admin isn’t theirs: no way in from the header, nothing at the address', async ({ page }) => {
+    await open(page, '/settings', 'Settings');
+    await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0);
+
+    await open(page, '/admin', 'That page isn’t here');
+    await expect(page.getByLabel('Find someone')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /password/i })).toHaveCount(0);
+  });
+
   test('the server refuses what the screen leaves out', async ({ qa }) => {
     const refused = async (call: Promise<unknown>) => {
       const e = await call.then(() => null, (x: unknown) => x);
@@ -162,12 +171,16 @@ test.describe('a member', () => {
     await refused(qa.api.del(`/api/members/${MIKE}`));
     await refused(qa.api.del(`/api/members/${SARAH}`));
     await refused(qa.api.del(`/api/members/${MIKE}/login`));
+    await refused(qa.api.post(`/api/members/${MIKE}/password/reveal`));
+    await refused(qa.api.post(`/api/members/${SARAH}/password/reveal`)); // not even their own
+    await refused(qa.api.post(`/api/members/${MIKE}/password/reset`));
 
     // And what they were is unchanged.
     const people = (await qa.api.get<Snapshot>('/api/snapshot')).members;
     expect(people.find(m => m.id === SARAH)).toMatchObject({ role: 'member', name: 'Sarah Lindqvist' });
     expect(people.find(m => m.id === MIKE)).toMatchObject({ role: 'leader', name: 'Mike Brennan' });
     expect(people.every(m => !('has_login' in m)), 'a member is not told who can sign in').toBe(true);
+    expect(people.every(m => !('can_reveal' in m)), 'a member is not told whose password can be read').toBe(true);
     expect(await qa.api.get<{ viewer: { role: string } }>('/api/group')).toMatchObject({ viewer: { role: 'member' } });
   });
 });

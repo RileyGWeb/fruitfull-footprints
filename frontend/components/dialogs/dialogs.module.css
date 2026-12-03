@@ -189,3 +189,26 @@ textarea.note {
   font-size: 15px;
   color: var(--color-neutral-800);
 }
+
+/* — a password to read out (PasswordDialog) — */
+
+.secret {
+  display: block;
+  margin: var(--space-3) 0 var(--space-2);
+  padding: 18px 14px;
+  border-radius: 22px;
+  background: var(--color-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(22px, 7vw, 30px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.copy {
+  gap: 6px;
+}

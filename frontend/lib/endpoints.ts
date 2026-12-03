@@ -25,6 +25,10 @@ export const updateMember = (id: number, patch: Partial<MemberInput>) => api.pat
 export const deleteMember = (id: number) => api.del(`/api/members/${id}`);
 /** Takes their password away: they stay in the group but can't sign in. */
 export const removeLogin = (id: number) => api.del<Member>(`/api/members/${id}/login`);
+/** Leaders: their password, read back. A POST so the service worker never keeps it in its offline copy of the API. */
+export const revealPassword = (id: number) => api.post<{ password: string }>(`/api/members/${id}/password/reveal`);
+/** Leaders: a new, generated password, shown once. Their other devices are signed out. */
+export const resetPassword = (id: number) => api.post<{ password: string }>(`/api/members/${id}/password/reset`);
 
 // dates to remember
 export const createDate = (memberId: number, input: DateInput) => api.post<MemberDate>(`/api/members/${memberId}/dates`, input);

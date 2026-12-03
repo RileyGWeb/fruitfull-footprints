@@ -3,6 +3,7 @@
 import { createContext, useContext } from 'react';
 import type { ConfirmOptions } from '@/components/ui/ConfirmDialog';
 import type { Member, MemberDate, Prayer } from '@/lib/types';
+import type { PasswordKind } from './PasswordDialog';
 
 export type Dialogs = {
   /** Screen 12. Resolves with the new request, or null if cancelled. */
@@ -19,6 +20,8 @@ export type Dialogs = {
   addPerson(): Promise<Member | null>;
   /** Includes “Remove from group” (navigates to /people). */
   editPerson(member: Member): Promise<void>;
+  /** A person's password, big enough to read out, with Copy. Resolves when closed. */
+  showPassword(opts: { member: Pick<Member, 'id' | 'name'>; password: string; kind: PasswordKind }): Promise<void>;
   confirm(opts: ConfirmOptions): Promise<boolean>;
 };
 

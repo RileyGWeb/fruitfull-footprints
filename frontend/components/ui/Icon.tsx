@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react';
 import type { LucideIcon, LucideProps } from 'lucide-react';
 import {
-  ArrowDown, ArrowLeft, ArrowUp, BookOpen, Footprints, Heart, House, Leaf, Lock, Pencil, Plus, Search, Settings, Users, WifiOff, X,
+  ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, Copy, Footprints, Heart, House, KeyRound, Leaf, Lock, Pencil, Plus, Search, Settings, Users,
+  WifiOff, X,
 } from 'lucide-react';
 
 export {
-  ArrowDown, ArrowLeft, ArrowUp, BookOpen, Footprints, Heart, House, Leaf, Lock, Pencil, Plus, Search, Settings, Users, WifiOff, X,
+  ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, Copy, Footprints, Heart, House, KeyRound, Leaf, Lock, Pencil, Plus, Search, Settings, Users,
+  WifiOff, X,
 };
 
 /** The prototype's icon table: [component, size, strokeWidth]. Strokes are 2.75 unless noted. */
@@ -16,7 +18,8 @@ export const ICONS = {
   plus: [Plus, 18, 2.75], plusSm: [Plus, 15, 2.75],
   back: [ArrowLeft, 17, 2.75], search: [Search, 16, 2.75],
   edit: [Pencil, 14, 2.5], editSm: [Pencil, 14, 2.5],
-  lock: [Lock, 17, 2.5], settings: [Settings, 17, 2.5],
+  lock: [Lock, 17, 2.5], settings: [Settings, 17, 2.5], key: [KeyRound, 17, 2.5],
+  copy: [Copy, 16, 2.5], check: [Check, 16, 2.75],
   x: [X, 16, 2.75], up: [ArrowUp, 15, 2.75], down: [ArrowDown, 15, 2.75], offline: [WifiOff, 15, 2.5],
 } satisfies Record<string, [LucideIcon, number, number]>;
 

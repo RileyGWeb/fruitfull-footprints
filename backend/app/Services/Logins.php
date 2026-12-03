@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Member;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,10 @@ use RuntimeException;
  *    across the group. It finds the person without trying every bcrypt hash, and is useless to
  *    anyone who has the database but not the app key.
  *  - `members.password_hash` is the bcrypt hash that actually confirms it.
+ *
+ * `members.password_encrypted` also keeps the password itself, encrypted with the app key, so a leader
+ * can read it back to someone who forgot it (the Admin screen). It plays no part in signing in, and
+ * only passwords set since it was added have one.
  *
  * The hidden super admin is not a member. Their bcrypt hash comes from the server's environment
  * (`SUPER_ADMIN_PASSWORD_HASH`, see config/group.php), never from the database.
@@ -43,6 +48,17 @@ class Logins
         'qwertyuiop', 'abcd1234', 'abc12345', 'iloveyou', 'welcome1', 'letmein123', 'footprints',
         'footprints1', 'fruitfull', 'fruitful', 'fruitfulfootprints', 'fruitfullfootprints',
         'fruitfull footprints', 'jesus123', 'jesuslives', 'jesusloves', 'godisgood', 'amazinggrace',
+    ];
+
+    /** Easy to say aloud and to type on a phone: a generated password is two of these and a number. */
+    private const WORDS = [
+        'apple', 'aspen', 'biscuit', 'birch', 'bloom', 'breeze', 'brook', 'candle', 'cedar', 'clover',
+        'cobble', 'cocoa', 'copper', 'cricket', 'daisy', 'dawn', 'ember', 'fern', 'field', 'finch',
+        'garden', 'ginger', 'grove', 'harbor', 'hazel', 'honey', 'jasmine', 'kettle', 'lantern', 'lemon',
+        'linen', 'maple', 'meadow', 'mint', 'morning', 'oak', 'olive', 'orchard', 'pasture', 'pebble',
+        'pine', 'plum', 'porch', 'quilt', 'raven', 'river', 'robin', 'sage', 'shore', 'sparrow',
+        'spring', 'sunny', 'thistle', 'thyme', 'tulip', 'valley', 'velvet', 'walnut', 'willow', 'wren',
+        'yarrow', 'harvest',
     ];
 
     /** The session keys that say who signed in; cleared before a new sign-in sets its own. */
@@ -82,6 +98,25 @@ class Logins
             $this->isTaken($password, $except) => 'Someone else already uses that password. Try another.',
             default => null,
         };
+    }
+
+    /**
+     * A new password for someone, like `maple-river-42`: it passes the same checks as a typed one,
+     * and nobody else has it.
+     */
+    public function generatePassword(?Member $for = null): string
+    {
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $first = self::WORDS[random_int(0, count(self::WORDS) - 1)];
+            $second = self::WORDS[random_int(0, count(self::WORDS) - 1)];
+            $candidate = $first.'-'.$second.'-'.random_int(10, 99);
+
+            if ($first !== $second && $this->passwordProblem($candidate, $for) === null) {
+                return $candidate;
+            }
+        }
+
+        throw new RuntimeException('Could not make an unused password.');
     }
 
     private function isTooCommon(string $password): bool
@@ -164,6 +199,7 @@ class Logins
             DB::transaction(fn () => $member->forceFill([
                 'password_hash' => Hash::make($password),
                 'password_lookup' => $this->lookupKey($password),
+                'password_encrypted' => $password,
                 'auth_version' => $member->auth_version + 1,
             ])->save());
         } catch (UniqueConstraintViolationException) {
@@ -179,8 +215,26 @@ class Logins
         $member->forceFill([
             'password_hash' => null,
             'password_lookup' => null,
+            'password_encrypted' => null,
             'auth_version' => $member->auth_version + 1,
         ])->save();
+    }
+
+    /**
+     * A person's password in the clear, for a leader to tell them, or null when it can't be read:
+     * no login, one set before passwords were kept, or one the current app key can't decrypt.
+     */
+    public function reveal(Member $member): ?string
+    {
+        if (! $member->hasViewablePassword()) {
+            return null;
+        }
+
+        try {
+            return $member->password_encrypted;
+        } catch (DecryptException) {
+            return null;
+        }
     }
 
     /**

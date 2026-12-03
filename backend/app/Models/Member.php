@@ -12,11 +12,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
- * `role` and the login columns (`password_hash`, `password_lookup`, `auth_version`) are not
- * fillable: only the leader-only paths in MemberController and App\Services\Logins write them.
+ * `role` and the login columns (`password_hash`, `password_lookup`, `password_encrypted`,
+ * `auth_version`) are not fillable: only the leader-only paths in MemberController and
+ * App\Services\Logins write them.
  */
 #[Fillable(['name', 'tone', 'gifts', 'line', 'family', 'interests', 'good_to_know'])]
-#[Hidden(['password_hash', 'password_lookup'])]
+#[Hidden(['password_hash', 'password_lookup', 'password_encrypted'])]
 class Member extends Model
 {
     /** @use HasFactory<MemberFactory> */
@@ -41,7 +42,7 @@ class Member extends Model
      */
     protected function casts(): array
     {
-        return ['gifts' => 'array', 'auth_version' => 'integer'];
+        return ['gifts' => 'array', 'auth_version' => 'integer', 'password_encrypted' => 'encrypted'];
     }
 
     public function isLeader(): bool
@@ -52,6 +53,16 @@ class Member extends Model
     public function hasLogin(): bool
     {
         return filled($this->password_hash);
+    }
+
+    /**
+     * Whether a leader can read this person's password back: they have a login and it was set
+     * since passwords were kept encrypted. Looks at the stored column without decrypting it, so
+     * listing everyone stays cheap.
+     */
+    public function hasViewablePassword(): bool
+    {
+        return $this->hasLogin() && filled($this->getRawOriginal('password_encrypted'));
     }
 
     /**

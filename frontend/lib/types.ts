@@ -56,6 +56,8 @@ export type Member = {
   created_at: string;
   /** Whether they can sign in at all. Only leaders are told. */
   has_login?: boolean;
+  /** Whether a leader can read their password back (one set before passwords were kept can't be). Only leaders are told. */
+  can_reveal?: boolean;
 };
 
 export type PrayerUpdate = { id: number; prayer_request_id: number; body: string; created_at: string };

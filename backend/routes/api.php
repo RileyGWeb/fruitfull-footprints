@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\GroupController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\MemberDateController;
+use App\Http\Controllers\Api\MemberPasswordController;
 use App\Http\Controllers\Api\PrayerController;
 use App\Http\Controllers\Api\PrayerUpdateController;
 use App\Http\Controllers\Api\SettingsController;
@@ -33,6 +34,8 @@ Route::middleware('group.unlocked')->group(function (): void {
         Route::post('members', [MemberController::class, 'store']);
         Route::delete('members/{member}', [MemberController::class, 'destroy']);
         Route::delete('members/{member}/login', [MemberController::class, 'destroyLogin']);
+        Route::post('members/{member}/password/reveal', [MemberPasswordController::class, 'reveal']);
+        Route::post('members/{member}/password/reset', [MemberPasswordController::class, 'reset']);
 
         Route::post('studies', [StudyController::class, 'store']);
         Route::put('studies/{study}', [StudyController::class, 'update']);

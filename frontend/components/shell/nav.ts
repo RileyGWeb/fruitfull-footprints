@@ -44,6 +44,8 @@ export function routeTitle(path: string | null, known?: Known | null): string | 
     }
     case 'settings':
       return 'Settings';
+    case 'admin':
+      return 'Admin';
     default:
       return null;
   }

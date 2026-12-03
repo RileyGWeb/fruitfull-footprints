@@ -118,6 +118,14 @@ export function createActions(cache: Cache, mutate: ScopedMutator, notify: Notif
     removeLogin: (member: Pick<Member, 'id' | 'name'>) =>
       run(() => ep.removeLogin(member.id), `${firstName(member)} can’t sign in anymore`),
 
+    /** Leaders: read someone's password back, to tell them. Changes nothing, so nothing is refreshed or toasted. */
+    revealPassword: (member: Pick<Member, 'id'>) => run(() => ep.revealPassword(member.id), null, () => undefined),
+    /**
+     * Leaders: give someone a new generated password (returned once). Their other devices are signed out;
+     * the snapshot refreshes so the list knows it can now be read back.
+     */
+    resetPassword: (member: Pick<Member, 'id'>) => run(() => ep.resetPassword(member.id), null),
+
     // studies
     /**
      * Create (no id) or replace (id). Toast follows the status change: draft saved / published / changes

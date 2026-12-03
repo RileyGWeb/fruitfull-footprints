@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const SOURCE = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
 const ORIGIN = 'https://ff.test';
-const PRECACHE = ['/', '/people', '/people/dates', '/prayer', '/prayer/answered', '/studies', '/studies/new', '/settings', '/offline'];
+const PRECACHE = ['/', '/people', '/people/dates', '/prayer', '/prayer/answered', '/studies', '/studies/new', '/settings', '/admin', '/offline'];
 const SLOW = 150;
 
 type Key = string | URL | { url: string };
