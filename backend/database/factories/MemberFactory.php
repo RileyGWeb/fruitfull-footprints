@@ -24,6 +24,7 @@ class MemberFactory extends Factory
             'family' => fake()->sentence(),
             'interests' => fake()->sentence(),
             'good_to_know' => fake()->sentence(),
+            'married' => fake()->boolean(),
         ];
     }
 

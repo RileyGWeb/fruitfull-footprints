@@ -129,10 +129,11 @@ password. Nothing reads them, and the seeder leaves them alone.)
 |---|---|---|
 | id | bigint pk | |
 | name | string(120) | required |
-| tone | string | `sage` \| `accent` \| `sand` (default: cycle by count) |
-| gifts | jsonb array of strings | each ∈ `GIFTS` list (§5), unique, ≤ 14 |
+| tone | string | `sage` \| `accent` \| `sand` \| `clay` \| `berry` \| `slate` (default: cycle by count) |
+| gifts | jsonb array of strings | each ∈ `GIFTS` list (§5), unique, ≤ 15 |
 | line | string(280) null | one-line description (“Hosts most weeks…”) |
 | family, interests, good_to_know | text null (≤ 1000) | the profile “About” rows |
+| married | boolean, default false | |
 | role | string(10), default `member` | `member` \| `leader`; not mass-assignable |
 | password_hash | string null | bcrypt of their password; null = can't sign in; never serialized |
 | password_lookup | string(64) null, unique | HMAC-SHA256 of the (trimmed) password keyed by `APP_KEY`; finds the person at sign-in |
@@ -222,8 +223,8 @@ type GroupInfo = { group_name: string; tagline: string; meeting_day: string; sin
                    unlocked: boolean; viewer: Viewer|null /* who is signed in on this device */ };
 type MemberDate = { id: number; member_id: number; kind: 'birthday'|'anniversary'|'event';
                     label: string|null; month: number; day: number; year: number|null; recurring: boolean };
-type Member = { id: number; name: string; tone: 'sage'|'accent'|'sand'; role: Role; gifts: string[];
-                line: string|null; family: string|null; interests: string|null; good_to_know: string|null;
+type Member = { id: number; name: string; tone: 'sage'|'accent'|'sand'|'clay'|'berry'|'slate'; role: Role; gifts: string[];
+                line: string|null; family: string|null; interests: string|null; good_to_know: string|null; married: boolean;
                 dates: MemberDate[]; created_at: string;
                 has_login?: boolean /* can they sign in? only leaders are told */ };
 type PrayerUpdate = { id: number; prayer_request_id: number; body: string; created_at: string };
@@ -258,7 +259,7 @@ the person a request is about):
 |---|---|---|
 | `GET /api/snapshot` | — | `Snapshot` (members get published studies only) |
 | `PATCH /api/settings` (L) | any subset of `Settings` | `Settings` |
-| `POST /api/members` (L) | `{name, tone?, gifts?, line?, family?, interests?, good_to_know?, role?, password?}` | 201 `Member` (logs `member_added`) |
+| `POST /api/members` (L) | `{name, tone?, gifts?, line?, family?, interests?, good_to_know?, married?, role?, password?}` | 201 `Member` (logs `member_added`) |
 | `PATCH /api/members/{id}` (S) | any subset of the above; `role` and `password` (leaders only) | `Member`; a new `password` signs that person out elsewhere (not this device, if it's theirs); 422 on a leader's own `role` stepping down |
 | `DELETE /api/members/{id}` (L, not self) | — | 204 (cascades dates, prayers, updates) |
 | `DELETE /api/members/{id}/login` (L, not self) | — | `Member`; their password goes and they're signed out everywhere |
@@ -631,7 +632,7 @@ pwa have no barrels; import from the files.
 
 ## 5. Constants
 
-`GIFTS = ['Encouragement','Mercy','Hospitality','Teaching','Serving','Giving','Leadership','Wisdom','Faith','Prayer','Administration','Shepherding','Knowledge','Evangelism']`
+`GIFTS = ['Encouragement','Mercy','Hospitality','Teaching','Serving','Music','Giving','Leadership','Wisdom','Faith','Prayer','Administration','Shepherding','Knowledge','Evangelism']`
 
 Voice: plain and warm; human dates (“Added 3 days ago”, “in 7 days”, “Prayed over for 3 weeks”);
 no exclamation marks, no clichés. Scripture: World English Bible.
@@ -640,8 +641,8 @@ no exclamation marks, no clichés. Scripture: World English Bible.
 - People header: `+ Add person` (btn-secondary, like Studies' `New study`) → `addPerson`.
 - Profile: `Edit` (btn-secondary with pencil, top-right, like the study reader) → `editPerson`, for leaders
   and the person themselves.
-  Person dialog: name, tone picker (three avatar blobs previewing the initials), one-line
-  description, Family, Interests, Good to know. For leaders, a quiet **Signing in** section follows: **Role**
+  Person dialog: name, tone picker (six avatar blobs previewing the initials), one-line
+  description, a Married checkbox, Family, Interests, Good to know. For leaders, a quiet **Signing in** section follows: **Role**
   (Member / Leader pills; not on their own profile) and **Password** (typed, visible, 8–64 characters, with the
   server's reason under the field when it's too short, too common or someone else's; blank keeps the current
   one) and, for someone who has one, a quiet “Remove sign-in” → confirm (“They stay in the group, but can’t open

@@ -27,6 +27,7 @@ class MemberTest extends TestCase
                 'family' => null,
                 'interests' => null,
                 'good_to_know' => null,
+                'married' => false,
                 'dates' => [],
             ]);
 
@@ -44,10 +45,10 @@ class MemberTest extends TestCase
 
     public function test_new_members_cycle_through_the_tones(): void
     {
-        $tones = collect(['A One', 'B Two', 'C Three', 'D Four'])
+        $tones = collect(['A One', 'B Two', 'C Three', 'D Four', 'E Five', 'F Six', 'G Seven'])
             ->map(fn (string $name): string => $this->unlocked()->postJson('/api/members', ['name' => $name])->json('tone'));
 
-        $this->assertSame(['sage', 'accent', 'sand', 'sage'], $tones->all());
+        $this->assertSame(['sage', 'accent', 'sand', 'clay', 'berry', 'slate', 'sage'], $tones->all());
     }
 
     public function test_a_member_can_be_added_with_everything(): void
@@ -60,6 +61,7 @@ class MemberTest extends TestCase
             'family' => 'Married to Tunde',
             'interests' => 'Choir',
             'good_to_know' => 'Meal train starts the week after the baby comes.',
+            'married' => true,
         ];
 
         $this->unlocked()->postJson('/api/members', $payload)->assertCreated()->assertJson($payload);
@@ -83,6 +85,7 @@ class MemberTest extends TestCase
             'long family' => [['name' => 'A B', 'family' => str_repeat('a', 1001)], 'family'],
             'long interests' => [['name' => 'A B', 'interests' => str_repeat('a', 1001)], 'interests'],
             'long good to know' => [['name' => 'A B', 'good_to_know' => str_repeat('a', 1001)], 'good_to_know'],
+            'married not a boolean' => [['name' => 'A B', 'married' => 'yes'], 'married'],
         ];
     }
 
@@ -98,6 +101,17 @@ class MemberTest extends TestCase
 
         $this->assertSame(0, Member::count());
         $this->assertSame(0, Activity::count());
+    }
+
+    public function test_a_member_can_be_married_on_create_and_edit(): void
+    {
+        $created = $this->unlocked()->postJson('/api/members', ['name' => 'Priya Shah', 'married' => true])
+            ->assertCreated()
+            ->assertJsonPath('married', true);
+
+        $this->unlocked()->patchJson("/api/members/{$created->json('id')}", ['married' => false])
+            ->assertOk()
+            ->assertJsonPath('married', false);
     }
 
     public function test_any_subset_of_a_member_can_be_updated(): void

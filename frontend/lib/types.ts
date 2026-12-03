@@ -1,6 +1,6 @@
 // API resource shapes (docs/SPEC.md §2.3) plus the request bodies the endpoints accept.
 
-export type Tone = 'sage' | 'accent' | 'sand';
+export type Tone = 'sage' | 'accent' | 'sand' | 'clay' | 'berry' | 'slate';
 export type DateKind = 'birthday' | 'anniversary' | 'event';
 export type PrayerStatus = 'active' | 'answered';
 export type StudyStatus = 'draft' | 'published';
@@ -52,6 +52,7 @@ export type Member = {
   family: string | null;
   interests: string | null;
   good_to_know: string | null;
+  married: boolean;
   dates: MemberDate[];
   created_at: string;
   /** Whether they can sign in at all. Only leaders are told. */
@@ -121,6 +122,7 @@ export type MemberInput = {
   family?: string | null;
   interests?: string | null;
   good_to_know?: string | null;
+  married?: boolean;
   /** Leaders only. */
   role?: Role;
   /** Leaders only: their login. Nobody else's. Left out, it stays as it is. */

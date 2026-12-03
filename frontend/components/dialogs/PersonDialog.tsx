@@ -16,7 +16,7 @@ import { useDialogs } from './context';
 import { FieldError, describedBy, focusFirstError, otherErrors, without, type Errors } from './FieldError';
 import d from './dialogs.module.css';
 
-const TONE_LABEL: Record<Tone, string> = { sage: 'Sage', accent: 'Peach', sand: 'Sand' };
+const TONE_LABEL: Record<Tone, string> = { sage: 'Sage', accent: 'Peach', sand: 'Sand', clay: 'Clay', berry: 'Berry', slate: 'Slate' };
 const ABOUT = [
   ['family', 'Family', 'e.g. Married to Tom · two boys, Eli and Sam'],
   ['interests', 'Interests', 'e.g. Gardening, long walks'],
@@ -50,6 +50,7 @@ export function PersonDialog({ member, layer = 0, onDone }: Props) {
     family: member?.family ?? '',
     interests: member?.interests ?? '',
     good_to_know: member?.good_to_know ?? '',
+    married: member?.married ?? false,
   }));
   const [role, setRole] = useState<Role>(member?.role ?? 'member');
   const [password, setPassword] = useState('');
@@ -73,6 +74,7 @@ export function PersonDialog({ member, layer = 0, onDone }: Props) {
     if (!name || busy) return;
     const input: MemberInput = {
       name, tone: form.tone, line: blank(form.line), family: blank(form.family), interests: blank(form.interests), good_to_know: blank(form.good_to_know),
+      married: form.married,
       // Only what a leader chose to change goes up: a role that moved, a password that was typed.
       ...(canChangeRole && role !== (member?.role ?? 'member') ? { role } : {}),
       ...(access.isLeader && password.trim() ? { password: password.trim() } : {}),
@@ -158,6 +160,11 @@ export function PersonDialog({ member, layer = 0, onDone }: Props) {
             onChange={e => set({ line: e.target.value })} maxLength={280} {...describedBy(`${ids.line}-err`, errors.line)} />
         </div>
         {err('line')}
+        <label className={`radio ${d.repeat}`}>
+          <input type="checkbox" checked={form.married} onChange={e => set({ married: e.target.checked })} />
+          <span className="dot" style={{ borderRadius: 6, background: form.married ? 'var(--color-accent)' : 'transparent' }} />
+          Married
+        </label>
         {ABOUT.map(([key, label, ph]) => (
           <Fragment key={key}>
             <div className="field">

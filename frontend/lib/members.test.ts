@@ -18,12 +18,13 @@ test('avatar style uses the tone and BLOBS[(id - 1) % 4] (first member gets the 
   assert.deepEqual(avatarStyle({ id: 7, tone: 'sand' }), { bg: TONES.sand.bg, fg: 'var(--color-neutral-800)', blob: BLOBS[2] });
   assert.equal(avatarStyle({ id: 1, tone: 'sage' }).blob, BLOBS[0]);
   assert.equal(avatarStyle({ id: 5, tone: 'sage' }).blob, BLOBS[0]);
+  assert.equal(avatarStyle({ id: 2, tone: 'clay' }).fg, 'var(--color-clay-800)');
 });
 
 test('constants', () => {
-  assert.equal(GIFTS.length, 14);
+  assert.equal(GIFTS.length, 15);
   assert.equal(KIND.event.label, 'Life event');
-  assert.deepEqual([0, 1, 2, 3].map(nextTone), ['sage', 'accent', 'sand', 'sage']);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(nextTone), ['sage', 'accent', 'sand', 'clay', 'berry', 'slate', 'sage']);
   assert.equal(giftLine(member('Rachel')), 'Encouragement · Mercy · Hospitality');
   assert.deepEqual([0, 1, 3].map(prayerCountLabel), ['No active requests', '1 active prayer request', '3 active prayer requests']);
 });

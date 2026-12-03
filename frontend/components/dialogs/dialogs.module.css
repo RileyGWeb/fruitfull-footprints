@@ -170,6 +170,7 @@ textarea.note {
 
 .tones {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 

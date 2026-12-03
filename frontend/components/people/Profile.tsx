@@ -71,6 +71,7 @@ function ProfileView({ member, prayers }: { member: Member; prayers: Prayer[] })
           <div className={s.gifts}>
             {member.role === 'leader' && <span className={`tag tag-accent ${s.gift}`}>Leader</span>}
             {access.isMe(member.id) && <span className={`tag tag-outline ${s.gift}`}>You</span>}
+            {member.married && <span className={`tag tag-outline ${s.gift}`}>Married</span>}
             {gifts.map(g => <span key={g} className={`tag tag-accent-2 ${s.gift}`}>{g}</span>)}
             {canEdit && (
               <button

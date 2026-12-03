@@ -53,7 +53,7 @@ class SnapshotTest extends TestCase
             ->assertJsonStructure([
                 'settings' => ['group_name', 'tagline', 'meeting_day', 'meeting_time', 'meeting_place', 'since_year'],
                 'members' => [[
-                    'id', 'name', 'tone', 'gifts', 'line', 'family', 'interests', 'good_to_know', 'created_at',
+                    'id', 'name', 'tone', 'gifts', 'line', 'family', 'interests', 'good_to_know', 'married', 'created_at',
                     'dates' => [['id', 'member_id', 'kind', 'label', 'month', 'day', 'year', 'recurring']],
                 ]],
                 'prayers' => [[

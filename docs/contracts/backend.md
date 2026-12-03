@@ -89,9 +89,10 @@ REFINEMENTS TO SPEC 2.3 / 2.4 (★ = changed in this review)
   - draft→published or created-as-published sets published_at=now and logs `study_published`. published→draft clears published_at. Saving a draft, or editing a published study, logs nothing.
 - Members:
   - ★ `role` (`member` default, or `leader`) and `password` are leader-only fields on POST and PATCH (see ACCESS); `profile()` in `SaveMemberRequest` is everything else. A blank `password` is ignored (kept), so a form can leave it empty.
-  - POST needs only `name`. `tone` (null or missing) cycles sage, accent, sand by member count.
+  - POST needs only `name`. `tone` (null or missing) cycles sage, accent, sand, clay, berry, slate by member count.
   - ★ `gifts` must be a JSON array, i.e. a list; an object or null returns 422. Each gift must be from the GIFTS list.
   - ★ Repeated gifts are de-duplicated (first wins, order kept) instead of rejected.
+  - `married` is a plain boolean, default false.
   - `dates` are ordered by id. The snapshot lists members in join order (created_at, then id), so a newcomer lands at the end of “Our group”.
 - Dates:
   - POST requires `kind`, `date` and `recurring` (boolean). `date` is either:

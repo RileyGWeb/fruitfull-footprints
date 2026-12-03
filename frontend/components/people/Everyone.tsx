@@ -57,6 +57,7 @@ function PersonCard({ card: c, isMe }: { card: PersonCardView; isMe: boolean }) 
       <div className={s.tags}>
         {c.member.role === 'leader' && <span className="tag tag-accent-2">Leader</span>}
         {isMe && <span className="tag tag-outline">You</span>}
+        {c.member.married && <span className="tag tag-outline">Married</span>}
         <span className="tag tag-neutral">{c.prayerLabel}</span>
         {c.soon && <span className="tag tag-accent">{c.soon}</span>}
       </div>

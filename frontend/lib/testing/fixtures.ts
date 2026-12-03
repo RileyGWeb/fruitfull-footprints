@@ -5,23 +5,23 @@ import type { DateKind, Member, MemberDate, StudySummary, Tone } from '../types.
 export const T0 = new Date(2026, 9, 7);
 
 type D = { kind: DateKind; md: string; label?: string; year?: number; once?: boolean };
-const PEOPLE: [string, Tone, string[], D[]][] = [
-  ['Rachel Owens', 'sage', ['Encouragement', 'Mercy', 'Hospitality'], [{ kind: 'birthday', md: '10-11' }, { kind: 'anniversary', label: 'Rachel & Tom’s anniversary', md: '06-03', year: 2011 }]],
-  ['Sarah Lindqvist', 'accent', ['Faith', 'Serving', 'Giving'], [{ kind: 'birthday', md: '03-22' }, { kind: 'event', label: 'Started at St. Luke’s', md: '09-28', year: 2026, once: true }]],
-  ['Mike Brennan', 'sand', ['Leadership', 'Teaching', 'Wisdom'], [{ kind: 'birthday', md: '01-09' }, { kind: 'anniversary', label: 'Mike & Lauren’s anniversary', md: '10-18', year: 2010 }, { kind: 'event', label: 'Frank’s knee surgery', md: '10-16', year: 2026, once: true }]],
-  ['Michael Ortiz', 'accent', ['Evangelism', 'Prayer', 'Encouragement'], [{ kind: 'birthday', md: '11-02' }, { kind: 'event', label: 'Marathon day', md: '11-08', year: 2026, once: true }]],
-  ['Grace Adeyemi', 'sage', ['Hospitality', 'Administration', 'Mercy'], [{ kind: 'birthday', md: '10-22' }, { kind: 'event', label: 'Baby due', md: '11-20', year: 2026, once: true }, { kind: 'anniversary', label: 'Grace & Tunde’s anniversary', md: '08-14', year: 2021 }]],
-  ['David Hale', 'sand', ['Knowledge', 'Teaching', 'Shepherding'], [{ kind: 'birthday', md: '02-17' }, { kind: 'event', label: 'Remembering Margaret', md: '05-04' }]],
-  ['Hannah Pruitt', 'accent', ['Serving', 'Giving', 'Faith'], [{ kind: 'birthday', md: '12-12' }, { kind: 'anniversary', label: 'Hannah & Caleb’s anniversary', md: '10-28', year: 2023 }, { kind: 'event', label: 'Moving day', md: '10-31', year: 2026, once: true }]],
-  ['Ben Carter', 'sage', ['Encouragement', 'Serving'], [{ kind: 'birthday', md: '10-30' }, { kind: 'event', label: 'Ben & Priya’s wedding', md: '04-18', year: 2027, once: true }]],
+const PEOPLE: [string, Tone, boolean, string[], D[]][] = [
+  ['Rachel Owens', 'sage', true, ['Encouragement', 'Mercy', 'Hospitality'], [{ kind: 'birthday', md: '10-11' }, { kind: 'anniversary', label: 'Rachel & Tom’s anniversary', md: '06-03', year: 2011 }]],
+  ['Sarah Lindqvist', 'accent', false, ['Faith', 'Serving', 'Giving'], [{ kind: 'birthday', md: '03-22' }, { kind: 'event', label: 'Started at St. Luke’s', md: '09-28', year: 2026, once: true }]],
+  ['Mike Brennan', 'sand', true, ['Leadership', 'Teaching', 'Wisdom'], [{ kind: 'birthday', md: '01-09' }, { kind: 'anniversary', label: 'Mike & Lauren’s anniversary', md: '10-18', year: 2010 }, { kind: 'event', label: 'Frank’s knee surgery', md: '10-16', year: 2026, once: true }]],
+  ['Michael Ortiz', 'accent', false, ['Evangelism', 'Prayer', 'Encouragement'], [{ kind: 'birthday', md: '11-02' }, { kind: 'event', label: 'Marathon day', md: '11-08', year: 2026, once: true }]],
+  ['Grace Adeyemi', 'sage', true, ['Hospitality', 'Administration', 'Mercy'], [{ kind: 'birthday', md: '10-22' }, { kind: 'event', label: 'Baby due', md: '11-20', year: 2026, once: true }, { kind: 'anniversary', label: 'Grace & Tunde’s anniversary', md: '08-14', year: 2021 }]],
+  ['David Hale', 'sand', false, ['Knowledge', 'Teaching', 'Shepherding'], [{ kind: 'birthday', md: '02-17' }, { kind: 'event', label: 'Remembering Margaret', md: '05-04' }]],
+  ['Hannah Pruitt', 'accent', true, ['Serving', 'Giving', 'Faith'], [{ kind: 'birthday', md: '12-12' }, { kind: 'anniversary', label: 'Hannah & Caleb’s anniversary', md: '10-28', year: 2023 }, { kind: 'event', label: 'Moving day', md: '10-31', year: 2026, once: true }]],
+  ['Ben Carter', 'sage', false, ['Encouragement', 'Serving'], [{ kind: 'birthday', md: '10-30' }, { kind: 'event', label: 'Ben & Priya’s wedding', md: '04-18', year: 2027, once: true }]],
 ];
 
 export function members(): Member[] {
   let dateId = 0;
-  return PEOPLE.map(([name, tone, gifts, dates], i) => {
+  return PEOPLE.map(([name, tone, married, gifts, dates], i) => {
     const id = i + 1;
     return {
-      id, name, tone, role: 'member', gifts, line: null, family: null, interests: null, good_to_know: null, created_at: '2026-01-01T19:00:00Z',
+      id, name, tone, role: 'member', gifts, line: null, family: null, interests: null, good_to_know: null, married, created_at: '2026-01-01T19:00:00Z',
       dates: dates.map((d): MemberDate => {
         const [month, day] = d.md.split('-').map(Number);
         return { id: ++dateId, member_id: id, kind: d.kind, label: d.label ?? null, month, day, year: d.year ?? null, recurring: !d.once };

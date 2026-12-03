@@ -39,12 +39,13 @@ class SaveMemberRequest extends FormRequest
         return [
             'name' => [...($patch ? ['sometimes'] : []), 'required', 'string', 'max:120'],
             'tone' => [$patch ? 'sometimes' : 'nullable', Rule::in(Member::TONES)],
-            'gifts' => ['sometimes', 'list', 'max:14'],
+            'gifts' => ['sometimes', 'list', 'max:15'],
             'gifts.*' => ['string', Rule::in(Member::GIFTS)],
             'line' => ['nullable', 'string', 'max:280'],
             'family' => ['nullable', 'string', 'max:1000'],
             'interests' => ['nullable', 'string', 'max:1000'],
             'good_to_know' => ['nullable', 'string', 'max:1000'],
+            'married' => ['sometimes', 'boolean'],
             'role' => ['sometimes', Rule::in(Member::ROLES), $this->notSteppingDown(...)],
             'password' => ['sometimes', 'nullable', $this->usablePassword(...)],
         ];
@@ -97,15 +98,16 @@ class SaveMemberRequest extends FormRequest
             'name.required' => 'Add their name.',
             'name.max' => 'Keep it under 120 characters.',
             'role.in' => 'Pick member or leader.',
-            'tone' => 'Pick one of the three colors.',
+            'tone' => 'Pick one of the colors.',
             'gifts' => 'Pick gifts from the list.',
-            'gifts.max' => 'Pick up to 14 gifts.',
+            'gifts.max' => 'Pick up to 15 gifts.',
             'gifts.*.string' => 'Pick gifts from the list.',
             'gifts.*.in' => 'Pick gifts from the list.',
             'line.max' => 'Keep it under 280 characters.',
             'family.max' => 'Keep it under 1,000 characters.',
             'interests.max' => 'Keep it under 1,000 characters.',
             'good_to_know.max' => 'Keep it under 1,000 characters.',
+            'married' => 'Choose whether to mark them married.',
         ];
     }
 

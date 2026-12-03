@@ -33,10 +33,10 @@ GLOBAL NOTES FOR SCREENS
 - ★ Conflicts: a study save sent with `expected_updated_at`, when someone has saved the study since, answers 409; `saveStudy` rethrows it untoasted, and the caller checks `isConflict(e)` (lib/api) and reads theirs from `e.data.study`.
 
 lib/types.ts — exactly SPEC §2.3:
-- Tone = 'sage'|'accent'|'sand'; DateKind = 'birthday'|'anniversary'|'event'; PrayerStatus = 'active'|'answered'; StudyStatus = 'draft'|'published'; SectionType = 'text'|'scripture'|'questions'|'reflect'|'prayer'.
+- Tone = 'sage'|'accent'|'sand'|'clay'|'berry'|'slate'; DateKind = 'birthday'|'anniversary'|'event'; PrayerStatus = 'active'|'answered'; StudyStatus = 'draft'|'published'; SectionType = 'text'|'scripture'|'questions'|'reflect'|'prayer'.
 - Role, Viewer {role: Role|'super'; member_id: number|null; name: string|null}, Settings, GroupInfo (★ with `viewer: Viewer|null`), MemberDate, Member (★ with `role` and, for leaders only, `has_login?`), PrayerUpdate, Prayer, StudySummary, Section, Study, Activity, Snapshot. Snapshot.members are in join order (created_at, then id), prayers newest first, studies by meeting_date desc, activity the newest 20.
 - Inputs:
-  - MemberInput {name; tone?; gifts?; line?; family?; interests?; good_to_know?}
+  - MemberInput {name; tone?; gifts?; line?; family?; interests?; good_to_know?; married?}
   - DateInput {kind; label?: string|null; date: string; recurring} — `date` is 'YYYY-MM-DD', or ★ '--MM-DD' to move a recurring date kept without a year (its year stays null; refused with recurring:false).
   - PrayerInput {member_id; body}
   - PrayerPatch {member_id?; body?; answer?: string|null}
@@ -94,7 +94,7 @@ lib/dates.ts:
 - greeting(at = new Date()): 'Good morning' (<12) / 'Good afternoon' (<17) / 'Good evening'.
 
 lib/members.ts:
-- Constants: GIFTS (14, SPEC §5); TONES: Record<Tone,{bg,fg}>; TONE_ORDER: Tone[] = ['sage','accent','sand']; BLOBS (4 radii); KIND: Record<DateKind,{label,bg,fg}> (Birthday / Anniversary / Life event).
+- Constants: GIFTS (15, SPEC §5); TONES: Record<Tone,{bg,fg}>; TONE_ORDER: Tone[] = ['sage','accent','sand','clay','berry','slate']; BLOBS (4 radii); KIND: Record<DateKind,{label,bg,fg}> (Birthday / Anniversary / Life event).
 - Names: firstName(m: {name}|string); lastName(m); initials(m) (first + last initial, uppercase).
 - avatarStyle(m: {id,tone}): {bg, fg, blob} (blob = BLOBS[(id - 1) % 4], so member 1 gets the first blob, as in the prototype); nextTone(count): Tone.
 - dateTitle(m, d: {kind,label}): 'Rachel’s birthday' | label | kind label.

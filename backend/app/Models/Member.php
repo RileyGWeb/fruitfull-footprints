@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  * `auth_version`) are not fillable: only the leader-only paths in MemberController and
  * App\Services\Logins write them.
  */
-#[Fillable(['name', 'tone', 'gifts', 'line', 'family', 'interests', 'good_to_know'])]
+#[Fillable(['name', 'tone', 'gifts', 'line', 'family', 'interests', 'good_to_know', 'married'])]
 #[Hidden(['password_hash', 'password_lookup', 'password_encrypted'])]
 class Member extends Model
 {
@@ -24,25 +24,25 @@ class Member extends Model
     use HasFactory;
 
     /** Avatar tones, in the order new members cycle through them. */
-    public const TONES = ['sage', 'accent', 'sand'];
+    public const TONES = ['sage', 'accent', 'sand', 'clay', 'berry', 'slate'];
 
     /** What a person can be in the group. The hidden super admin is a third thing: not a member at all. */
     public const ROLES = ['member', 'leader'];
 
     public const GIFTS = [
-        'Encouragement', 'Mercy', 'Hospitality', 'Teaching', 'Serving', 'Giving', 'Leadership',
+        'Encouragement', 'Mercy', 'Hospitality', 'Teaching', 'Serving', 'Music', 'Giving', 'Leadership',
         'Wisdom', 'Faith', 'Prayer', 'Administration', 'Shepherding', 'Knowledge', 'Evangelism',
     ];
 
     /** @var array<string, mixed> */
-    protected $attributes = ['gifts' => '[]', 'role' => 'member', 'auth_version' => 1];
+    protected $attributes = ['gifts' => '[]', 'role' => 'member', 'auth_version' => 1, 'married' => false];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['gifts' => 'array', 'auth_version' => 'integer', 'password_encrypted' => 'encrypted'];
+        return ['gifts' => 'array', 'married' => 'boolean', 'auth_version' => 'integer', 'password_encrypted' => 'encrypted'];
     }
 
     public function isLeader(): bool

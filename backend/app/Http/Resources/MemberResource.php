@@ -31,6 +31,7 @@ class MemberResource extends JsonResource
             'family' => $this->family,
             'interests' => $this->interests,
             'good_to_know' => $this->good_to_know,
+            'married' => $this->married,
             'dates' => MemberDateResource::collection($this->dates),
             'created_at' => $this->created_at,
             'has_login' => $this->when(Viewer::tryFrom($request)?->isLeader() === true, fn (): bool => $this->hasLogin()),

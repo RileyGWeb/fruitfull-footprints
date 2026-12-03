@@ -41,6 +41,37 @@
   --color-accent-2-800: #3d472b;
   --color-accent-2-900: #272e1b;
 
+  /* Extra avatar tones (clay, berry, slate) — same OKLCH lightness scale as the ramps above. */
+  --color-clay-100: #f9f3f2;
+  --color-clay-200: #ede6e5;
+  --color-clay-300: #e0d0ce;
+  --color-clay-400: #d2adaa;
+  --color-clay-500: #c6857f;
+  --color-clay-600: #af605b;
+  --color-clay-700: #8a4742;
+  --color-clay-800: #65312d;
+  --color-clay-900: #431f1d;
+
+  --color-berry-100: #f9f3f6;
+  --color-berry-200: #ede5e9;
+  --color-berry-300: #e0ced8;
+  --color-berry-400: #d2aabf;
+  --color-berry-500: #c67da7;
+  --color-berry-600: #a75f89;
+  --color-berry-700: #83456a;
+  --color-berry-800: #5f304c;
+  --color-berry-900: #3f1f32;
+
+  --color-slate-100: #f2f5f9;
+  --color-slate-200: #e5e8ed;
+  --color-slate-300: #cdd5e0;
+  --color-slate-400: #a8b9d0;
+  --color-slate-500: #7d9bc2;
+  --color-slate-600: #587cab;
+  --color-slate-700: #405f87;
+  --color-slate-800: #2b4463;
+  --color-slate-900: #1c2c41;
+
   --font-heading: "Caprasimo", system-ui, sans-serif;
   --font-heading-weight: 400;
   --font-body: "Figtree", system-ui, sans-serif;

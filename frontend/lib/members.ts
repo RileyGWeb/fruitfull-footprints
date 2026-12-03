@@ -2,16 +2,19 @@
 import { MONTHS, WEEKDAYS, ago, daysBetween, nextOccurrence, today, until } from './dates.ts';
 import type { DateKind, Member, MemberDate, Tone } from './types.ts';
 
-export const GIFTS = ['Encouragement', 'Mercy', 'Hospitality', 'Teaching', 'Serving', 'Giving', 'Leadership', 'Wisdom', 'Faith', 'Prayer', 'Administration', 'Shepherding', 'Knowledge', 'Evangelism'];
+export const GIFTS = ['Encouragement', 'Mercy', 'Hospitality', 'Teaching', 'Serving', 'Music', 'Giving', 'Leadership', 'Wisdom', 'Faith', 'Prayer', 'Administration', 'Shepherding', 'Knowledge', 'Evangelism'];
 
 /** Avatar fills: a soft highlight + a darker speck over the tone's 200 step. */
 export const TONES: Record<Tone, { bg: string; fg: string }> = {
   accent: { bg: 'radial-gradient(circle at 30% 26%, var(--color-accent-100) 0 20%, transparent 21%), radial-gradient(circle at 78% 82%, var(--color-accent-300) 0 14%, transparent 15%), var(--color-accent-200)', fg: 'var(--color-accent-800)' },
   sage: { bg: 'radial-gradient(circle at 30% 26%, var(--color-accent-2-100) 0 20%, transparent 21%), radial-gradient(circle at 78% 82%, var(--color-accent-2-300) 0 14%, transparent 15%), var(--color-accent-2-200)', fg: 'var(--color-accent-2-800)' },
   sand: { bg: 'radial-gradient(circle at 30% 26%, var(--color-neutral-100) 0 20%, transparent 21%), radial-gradient(circle at 78% 82%, var(--color-neutral-400) 0 14%, transparent 15%), var(--color-neutral-300)', fg: 'var(--color-neutral-800)' },
+  clay: { bg: 'radial-gradient(circle at 30% 26%, var(--color-clay-100) 0 20%, transparent 21%), radial-gradient(circle at 78% 82%, var(--color-clay-300) 0 14%, transparent 15%), var(--color-clay-200)', fg: 'var(--color-clay-800)' },
+  berry: { bg: 'radial-gradient(circle at 30% 26%, var(--color-berry-100) 0 20%, transparent 21%), radial-gradient(circle at 78% 82%, var(--color-berry-300) 0 14%, transparent 15%), var(--color-berry-200)', fg: 'var(--color-berry-800)' },
+  slate: { bg: 'radial-gradient(circle at 30% 26%, var(--color-slate-100) 0 20%, transparent 21%), radial-gradient(circle at 78% 82%, var(--color-slate-300) 0 14%, transparent 15%), var(--color-slate-200)', fg: 'var(--color-slate-800)' },
 };
 /** Order new members cycle through (and the tone picker shows). */
-export const TONE_ORDER: Tone[] = ['sage', 'accent', 'sand'];
+export const TONE_ORDER: Tone[] = ['sage', 'accent', 'sand', 'clay', 'berry', 'slate'];
 
 export const BLOBS = ['58% 42% 52% 48% / 46% 54% 46% 54%', '44% 56% 40% 60% / 56% 44% 58% 42%', '50% 50% 42% 58% / 60% 40% 60% 40%', '62% 38% 54% 46% / 48% 58% 42% 52%'];
 
